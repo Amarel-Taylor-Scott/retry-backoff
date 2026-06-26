@@ -11,6 +11,36 @@ import time
 from typing import Callable, Tuple, Type, Union
 
 
+def _validate_params(
+    max_attempts: int,
+    base_delay: float,
+    max_delay: float,
+    exponential_base: float,
+    jitter: bool,
+) -> None:
+    """Validate retry decorator parameters."""
+    if not isinstance(max_attempts, int) or max_attempts < 1:
+        raise ValueError(
+            f"max_attempts must be a positive integer, got {max_attempts!r}"
+        )
+    if not isinstance(base_delay, (int, float)) or base_delay < 0:
+        raise ValueError(
+            f"base_delay must be non-negative, got {base_delay!r}"
+        )
+    if not isinstance(max_delay, (int, float)) or max_delay < 0:
+        raise ValueError(
+            f"max_delay must be non-negative, got {max_delay!r}"
+        )
+    if not isinstance(exponential_base, (int, float)) or exponential_base <= 0:
+        raise ValueError(
+            f"exponential_base must be positive, got {exponential_base!r}"
+        )
+    if base_delay > max_delay:
+        raise ValueError(
+            f"base_delay ({base_delay}) must not exceed max_delay ({max_delay})"
+        )
+
+
 def retry(
     max_attempts: int = 3,
     base_delay: float = 1.0,
@@ -41,36 +71,44 @@ def retry(
     """
     
     def decorator(func: Callable) -> Callable:
+        # Validate parameters at decoration time
+        _validate_params(
+            max_attempts, base_delay, max_delay, exponential_base, jitter
+        )
+
         @functools.wraps(func)
         def wrapper(*args, **kwargs):
             last_exception = None
-            
+
             for attempt in range(max_attempts):
                 try:
                     return func(*args, **kwargs)
                 except exceptions as e:
                     last_exception = e
-                    
+
                     # If this was the last attempt, re-raise the exception
                     if attempt == max_attempts - 1:
                         raise
-                    
+
                     # Calculate delay with exponential backoff
                     delay = min(
                         base_delay * (exponential_base ** attempt),
                         max_delay
                     )
-                    
-                    # Add jitter if requested
+
+                    # Add jitter if requested.
+                    # random.uniform(0.5, 1.5) adds ±50% variance, keeping
+                    # the delay within meaningful bounds (unlike random.random()
+                    # which can return near-zero, defeating backoff).
                     if jitter:
-                        delay *= random.random()
-                    
+                        delay *= random.uniform(0.5, 1.5)
+
                     # Sleep before retrying
                     time.sleep(delay)
-            
+
             # This should never be reached due to the raise above
             raise last_exception
-        
+
         return wrapper
-    
+
     return decorator
