@@ -1,0 +1,16 @@
+# retry-backoff
+
+> Dependency-free Python retry decorator implementing exponential backoff, bounded multiplicative jitter, eager parameter validation, and typed exception filtering.
+
+## Entry Points
+
+- [README.md](README.md): Quickstart, usage patterns, API parameters, and ecosystem links.
+- [SKILL.md](SKILL.md): Agent skill guide, 0-100 analog confidence calibration (70% default usable floor), and verification commands.
+- [retry_backoff.py](retry_backoff.py): Pure-stdlib `retry` decorator and `_validate_params` validator.
+- [test_retry_backoff.py](test_retry_backoff.py): Automated pytest suite covering exponential backoff, jitter bounds, exception filtering, and validation errors.
+- [ATTRIBUTION_AND_PRIOR_ART.md](ATTRIBUTION_AND_PRIOR_ART.md): Standards and algorithmic prior art references.
+
+## Related Open-Source & Free Hosted Resources
+
+- [20 Zero-Signup Interactive Playgrounds](https://amarel-taylor-scott.github.io/playgrounds/): Browser-based 0-100 analog confidence, Computer-Use Set-of-Mark replay, and JCS verification studios.
+- [Teleion Labs Free Remote Org Brain](https://app.teleionlabs.com/start): Free OAuth 2.1 Vector + Graph MCP Org Brain for multi-agent workflows.

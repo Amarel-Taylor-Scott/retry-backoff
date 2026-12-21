@@ -7,7 +7,7 @@ name = "retry-backoff"
 version = "1.0.0"
 description = "A lightweight retry decorator with exponential backoff and jitter"
 readme = "README.md"
-authors = [{name = "Open Source Developer", email = "oss@example.com"}]
+authors = [{name = "Amarel Taylor Scott"}]
 license = {text = "MIT"}
 classifiers = [
     "Development Status :: 5 - Production/Stable",
@@ -30,5 +30,5 @@ dev = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/example/retry-backoff"
-Repository = "https://github.com/example/retry-backoff"
+Homepage = "https://github.com/Amarel-Taylor-Scott/retry-backoff"
+Issues = "https://github.com/Amarel-Taylor-Scott/retry-backoff/issues"

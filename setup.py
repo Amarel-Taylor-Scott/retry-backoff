@@ -6,12 +6,11 @@ with open("README.md", "r", encoding="utf-8") as fh:
 setup(
     name="retry-backoff",
     version="1.0.0",
-    author="Open Source Developer",
-    author_email="oss@example.com",
+    author="Amarel Taylor Scott",
     description="A lightweight retry decorator with exponential backoff and jitter",
     long_description=long_description,
     long_description_content_type="text/markdown",
-    url="https://github.com/example/retry-backoff",
+    url="https://github.com/Amarel-Taylor-Scott/retry-backoff",
     py_modules=["retry_backoff"],
     classifiers=[
         "Development Status :: 5 - Production/Stable",
