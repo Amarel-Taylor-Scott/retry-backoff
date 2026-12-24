@@ -1,0 +1,8 @@
+{"from": "github:Amarel-Taylor-Scott/retry-backoff", "to": "github:Amarel-Taylor-Scott/org-brain-generator", "kind": "related_to", "strength": 90, "how": "a link on the front page"}
+{"from": "github:Amarel-Taylor-Scott/retry-backoff/README.md#features", "to": "github:Amarel-Taylor-Scott/retry-backoff", "kind": "belongs_to", "strength": 100, "how": "its place in the repository"}
+{"from": "github:Amarel-Taylor-Scott/retry-backoff/README.md#installation", "to": "github:Amarel-Taylor-Scott/retry-backoff", "kind": "belongs_to", "strength": 100, "how": "its place in the repository"}
+{"from": "github:Amarel-Taylor-Scott/retry-backoff/README.md#related-teleion-labs-ecosystem", "to": "github:Amarel-Taylor-Scott/retry-backoff", "kind": "belongs_to", "strength": 100, "how": "its place in the repository"}
+{"from": "github:Amarel-Taylor-Scott/retry-backoff/README.md#retry-decorator", "to": "github:Amarel-Taylor-Scott/retry-backoff", "kind": "belongs_to", "strength": 100, "how": "its place in the repository"}
+{"from": "github:Amarel-Taylor-Scott/retry-backoff/SKILL.md", "to": "github:Amarel-Taylor-Scott/retry-backoff", "kind": "belongs_to", "strength": 100, "how": "its place in the repository"}
+{"from": "github:Amarel-Taylor-Scott/retry-backoff/retry_backoff.py", "to": "github:Amarel-Taylor-Scott/retry-backoff", "kind": "belongs_to", "strength": 100, "how": "its place in the repository"}
+{"from": "github:Amarel-Taylor-Scott/retry-backoff/test_retry_backoff.py", "to": "github:Amarel-Taylor-Scott/retry-backoff", "kind": "belongs_to", "strength": 100, "how": "its place in the repository"}
