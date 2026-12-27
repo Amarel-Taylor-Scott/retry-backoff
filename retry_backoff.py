@@ -6,6 +6,7 @@ with exponential backoff and jitter when specified exceptions occur.
 """
 
 import functools
+import math
 import random
 import time
 from typing import Callable, Tuple, Type, Union
@@ -19,19 +20,34 @@ def _validate_params(
     jitter: bool,
 ) -> None:
     """Validate retry decorator parameters."""
-    if not isinstance(max_attempts, int) or max_attempts < 1:
+    if isinstance(max_attempts, bool) or not isinstance(max_attempts, int) or max_attempts < 1:
         raise ValueError(
             f"max_attempts must be a positive integer, got {max_attempts!r}"
         )
-    if not isinstance(base_delay, (int, float)) or base_delay < 0:
+    if (
+        isinstance(base_delay, bool)
+        or not isinstance(base_delay, (int, float))
+        or not math.isfinite(base_delay)
+        or base_delay < 0
+    ):
         raise ValueError(
             f"base_delay must be non-negative, got {base_delay!r}"
         )
-    if not isinstance(max_delay, (int, float)) or max_delay < 0:
+    if (
+        isinstance(max_delay, bool)
+        or not isinstance(max_delay, (int, float))
+        or not math.isfinite(max_delay)
+        or max_delay < 0
+    ):
         raise ValueError(
             f"max_delay must be non-negative, got {max_delay!r}"
         )
-    if not isinstance(exponential_base, (int, float)) or exponential_base <= 0:
+    if (
+        isinstance(exponential_base, bool)
+        or not isinstance(exponential_base, (int, float))
+        or not math.isfinite(exponential_base)
+        or exponential_base <= 0
+    ):
         raise ValueError(
             f"exponential_base must be positive, got {exponential_base!r}"
         )
@@ -90,18 +106,25 @@ def retry(
                     if attempt == max_attempts - 1:
                         raise
 
-                    # Calculate delay with exponential backoff
-                    delay = min(
-                        base_delay * (exponential_base ** attempt),
-                        max_delay
-                    )
+                    # Calculate delay with overflow-safe exponential backoff
+                    if base_delay == 0 or max_delay == 0:
+                        delay = 0.0
+                    elif attempt == 0 or exponential_base == 1:
+                        delay = min(float(base_delay), float(max_delay))
+                    elif (
+                        exponential_base > 1
+                        and attempt * math.log(exponential_base) >= math.log(max_delay / base_delay)
+                    ):
+                        delay = float(max_delay)
+                    else:
+                        raw_delay = base_delay * (exponential_base ** attempt)
+                        delay = min(float(raw_delay), float(max_delay))
 
-                    # Add jitter if requested.
-                    # random.uniform(0.5, 1.5) adds ±50% variance, keeping
-                    # the delay within meaningful bounds (unlike random.random()
-                    # which can return near-zero, defeating backoff).
+                    # Add jitter if requested, then enforce the configured
+                    # [0.0, max_delay] invariant so jitter never overshoots max_delay.
                     if jitter:
                         delay *= random.uniform(0.5, 1.5)
+                        delay = min(max(0.0, delay), float(max_delay))
 
                     # Sleep before retrying
                     time.sleep(delay)

@@ -136,8 +136,9 @@ def test_retry_with_jitter(mock_uniform, mock_sleep):
     assert actual_delays == expected_delays
 
 
-def test_retry_max_delay_respected():
-    """Test that max_delay is respected."""
+@patch('time.sleep')
+def test_retry_max_delay_respected(mock_sleep):
+    """Test that max_delay is respected and verified on sleep arguments."""
     call_count = 0
     
     @retry(max_attempts=4, base_delay=1.0, max_delay=3.0, exponential_base=10.0, jitter=False)
@@ -149,8 +150,47 @@ def test_retry_max_delay_respected():
     with pytest.raises(ValueError):
         fails_with_max_delay()
     
-    # The third delay would be 1.0 * (10.0 ** 2) = 100.0, but max_delay is 3.0
+    # The second and third delays would be 10.0 and 100.0, but max_delay is 3.0
     assert call_count == 4
+    actual_delays = [call.args[0] for call in mock_sleep.call_args_list]
+    assert actual_delays == [1.0, 3.0, 3.0]
+    assert all(0.0 <= d <= 3.0 for d in actual_delays)
+
+
+@patch('time.sleep')
+@patch('random.uniform', return_value=1.5)
+def test_retry_max_delay_respected_with_upper_jitter(mock_uniform, mock_sleep):
+    """Test that upper-tail jitter (1.5x) never causes requested sleep to exceed max_delay."""
+    call_count = 0
+
+    @retry(max_attempts=4, base_delay=2.0, max_delay=3.0, exponential_base=2.0, jitter=True)
+    def fails_with_upper_jitter():
+        nonlocal call_count
+        call_count += 1
+        raise ValueError("Failure")
+
+    with pytest.raises(ValueError):
+        fails_with_upper_jitter()
+
+    assert call_count == 4
+    actual_delays = [call.args[0] for call in mock_sleep.call_args_list]
+    assert actual_delays == [3.0, 3.0, 3.0]
+    assert all(0.0 <= d <= 3.0 for d in actual_delays)
+
+
+@patch('time.sleep')
+def test_retry_extreme_attempt_no_overflow(mock_sleep):
+    """Test that large attempt indices do not raise OverflowError before capping."""
+    @retry(max_attempts=1100, base_delay=1.0, max_delay=5.0, exponential_base=2.0, jitter=True)
+    def always_fails():
+        raise ValueError("Failure")
+
+    with pytest.raises(ValueError):
+        always_fails()
+
+    actual_delays = [call.args[0] for call in mock_sleep.call_args_list]
+    assert len(actual_delays) == 1099
+    assert all(0.0 <= d <= 5.0 for d in actual_delays)
 
 
 class TestParameterValidation:
